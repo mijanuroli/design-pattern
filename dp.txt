@@ -1,0 +1,918 @@
+#Singleton
+
+import java.util.Scanner;
+
+class Database{
+    private static Database instance;
+    
+    private Database(){
+        System.out.println("Database connceted");
+    }
+    
+    public static synchronized Database getInstance(){
+        if(instance==null){
+            instance = new Database();
+        }
+        return instance;
+    }
+    
+    public void access(String userName){
+        System.out.println(userName + " is using Database");
+    }
+}
+
+class Main {
+    public static void main(String[] args) {
+        
+        Scanner user = new Scanner(System.in);
+        
+        System.out.println("Enter first user name: ");
+        String user1 = user.nextLine();
+        System.out.println("Enter second user name: ");
+        String user2 = user.nextLine();
+        
+        Database db1 = Database.getInstance();
+        Database db2 = Database.getInstance();
+        
+        db1.access(user1);
+        db2.access(user2);
+        
+        if (db1==db2){
+            System.out.println("Both are using Same Database");
+        }else{
+            System.out.println("Different Database");
+        }
+    }
+}
+
+
+
+#Factory Pattern
+
+import java.util.Scanner;
+
+interface Shape {
+
+    void draw();
+}
+
+class Circle implements Shape {
+
+    public void draw() {
+        System.out.println("Drawing Circle");
+    }
+}
+
+class Triangle implements Shape {
+
+    public void draw() {
+        System.out.println("Drawing Triangle");
+    }
+}
+
+class ShapeFactory {
+
+    public Shape getShape(String type) {
+
+        if (type.equalsIgnoreCase("Circle")) {
+            return new Circle();
+        }
+
+        return new Triangle();
+    }
+}
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter Shape (Circle/Triangle): ");
+
+        String shapeName = sc.nextLine();
+
+        ShapeFactory f = new ShapeFactory();
+
+        Shape s = f.getShape(shapeName);
+
+        s.draw();
+    }
+}
+
+
+
+
+#Strategy pattern
+
+import java.util.Scanner;
+
+interface Payment {
+    void pay(double amount);
+}
+
+class BkashPayment implements Payment {
+
+    public void pay(double amount) {
+        System.out.println("Paid " + amount + " Tk using bKash.");
+    }
+}
+
+class CardPayment implements Payment {
+
+    public void pay(double amount) {
+        System.out.println("Paid " + amount + " Tk using Credit Card.");
+    }
+}
+
+class CashPayment implements Payment {
+
+    public void pay(double amount) {
+        System.out.println("Paid " + amount + " Tk using Cash.");
+    }
+}
+
+class PaymentContext {
+
+    private Payment payment;
+
+    public PaymentContext(Payment payment) {
+        this.payment = payment;
+    }
+
+    public void makePayment(double amount) {
+        payment.pay(amount);
+    }
+}
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("Choose Payment Method");
+        System.out.println("1. bKash");
+        System.out.println("2. Credit Card");
+        System.out.println("3. Cash");
+
+        int choice = sc.nextInt();
+
+        System.out.print("Enter Amount: ");
+        double amount = sc.nextDouble();
+
+        Payment payment;
+
+        if (choice == 1) {
+            payment = new BkashPayment();
+        } else if (choice == 2) {
+            payment = new CardPayment();
+        } else {
+            payment = new CashPayment();
+        }
+
+        PaymentContext context = new PaymentContext(payment);
+
+        context.makePayment(amount);
+
+        sc.close();
+    }
+}
+
+
+
+#Decorator pattern
+
+import java.util.Scanner;
+
+interface Coffee {
+
+    String getDescription();
+
+    double getCost();
+}
+
+class PlainCoffee implements Coffee {
+
+    public String getDescription() {
+        return "Plain Coffee";
+    }
+
+    public double getCost() {
+        return 200;
+    }
+}
+
+class CoffeeDecorator implements Coffee {
+
+    protected Coffee coffee;
+
+    public CoffeeDecorator(Coffee coffee) {
+        this.coffee = coffee;
+    }
+
+    public String getDescription() {
+        return coffee.getDescription();
+    }
+
+    public double getCost() {
+        return coffee.getCost();
+    }
+}
+
+class MilkDecorator extends CoffeeDecorator {
+
+    public MilkDecorator(Coffee coffee) {
+        super(coffee);
+    }
+
+    public String getDescription() {
+        return coffee.getDescription() + ", Milk";
+    }
+
+    public double getCost() {
+        return coffee.getCost() + 100;
+    }
+}
+
+class SugarDecorator extends CoffeeDecorator {
+
+    public SugarDecorator(Coffee coffee) {
+        super(coffee);
+    }
+
+    public String getDescription() {
+        return coffee.getDescription() + ", Sugar";
+    }
+
+    public double getCost() {
+        return coffee.getCost() + 50;
+    }
+}
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        Coffee coffee = new PlainCoffee();
+
+        System.out.print("Add Milk? (yes/no): ");
+        String milk = sc.nextLine();
+
+        if (milk.equalsIgnoreCase("yes")) {
+            coffee = new MilkDecorator(coffee);
+        }
+
+        System.out.print("Add Sugar? (yes/no): ");
+        String sugar = sc.nextLine();
+
+        if (sugar.equalsIgnoreCase("yes")) {
+            coffee = new SugarDecorator(coffee);
+        }
+
+        System.out.println("\nOrder Summary");
+        System.out.println("Coffee : " + coffee.getDescription());
+        System.out.println("Total Cost : " + coffee.getCost() + " Tk");
+
+        sc.close();
+    }
+}
+
+
+
+
+#Factory + Strategy
+import java.util.Scanner;
+
+// Strategy Interface
+interface Payment {
+    void pay(double amount);
+}
+
+// Concrete Strategies
+class BkashPayment implements Payment {
+    public void pay(double amount) {
+        System.out.println("Paid " + amount + " Tk using bKash.");
+    }
+}
+
+class CardPayment implements Payment {
+    public void pay(double amount) {
+        System.out.println("Paid " + amount + " Tk using Credit Card.");
+    }
+}
+
+class CashPayment implements Payment {
+    public void pay(double amount) {
+        System.out.println("Paid " + amount + " Tk using Cash.");
+    }
+}
+
+// Factory Pattern
+class PaymentFactory {
+
+    public Payment getPayment(int choice) {
+
+        if (choice == 1)
+            return new BkashPayment();
+
+        else if (choice == 2)
+            return new CardPayment();
+
+        else
+            return new CashPayment();
+    }
+}
+
+// Strategy Context
+class PaymentContext {
+
+    private Payment payment;
+
+    public PaymentContext(Payment payment) {
+        this.payment = payment;
+    }
+
+    public void makePayment(double amount) {
+        payment.pay(amount);
+    }
+}
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println("Choose Payment Method");
+        System.out.println("1. bKash");
+        System.out.println("2. Credit Card");
+        System.out.println("3. Cash");
+
+        int choice = sc.nextInt();
+
+        System.out.print("Enter Amount: ");
+        double amount = sc.nextDouble();
+
+        PaymentFactory factory = new PaymentFactory();
+
+        Payment payment = factory.getPayment(choice);
+
+        PaymentContext context = new PaymentContext(payment);
+
+        context.makePayment(amount);
+
+        sc.close();
+    }
+}
+
+
+
+
+#Singleton + strategy
+
+import java.util.Scanner;
+
+// Strategy Interface
+interface PrintStrategy {
+    void print(String document);
+}
+
+// Concrete Strategies
+class ColorPrint implements PrintStrategy {
+
+    public void print(String document) {
+        System.out.println("Printing \"" + document + "\" in Color.");
+    }
+}
+
+class BlackWhitePrint implements PrintStrategy {
+
+    public void print(String document) {
+        System.out.println("Printing \"" + document + "\" in Black & White.");
+    }
+}
+
+// Singleton Class
+class PrinterManager {
+
+    private static PrinterManager instance;
+
+    private PrinterManager() {
+        System.out.println("Printer Manager Started");
+    }
+
+    public static PrinterManager getInstance() {
+
+        if (instance == null) {
+            instance = new PrinterManager();
+        }
+
+        return instance;
+    }
+
+    public void printDocument(PrintStrategy strategy, String document) {
+        strategy.print(document);
+    }
+}
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter Document Name: ");
+        String document = sc.nextLine();
+
+        System.out.println("Choose Print Type");
+        System.out.println("1. Color");
+        System.out.println("2. Black & White");
+
+        int choice = sc.nextInt();
+
+        PrintStrategy strategy;
+
+        if (choice == 1)
+            strategy = new ColorPrint();
+        else
+            strategy = new BlackWhitePrint();
+
+        PrinterManager manager = PrinterManager.getInstance();
+
+        manager.printDocument(strategy, document);
+
+        sc.close();
+    }
+}
+
+
+
+
+#Singleton + Decortor
+import java.util.Scanner;
+
+// Component
+interface Coffee {
+
+    String getDescription();
+
+    double getCost();
+}
+
+// Concrete Component
+class PlainCoffee implements Coffee {
+
+    public String getDescription() {
+        return "Plain Coffee";
+    }
+
+    public double getCost() {
+        return 200;
+    }
+}
+
+// Decorator
+class CoffeeDecorator implements Coffee {
+
+    protected Coffee coffee;
+
+    public CoffeeDecorator(Coffee coffee) {
+        this.coffee = coffee;
+    }
+
+    public String getDescription() {
+        return coffee.getDescription();
+    }
+
+    public double getCost() {
+        return coffee.getCost();
+    }
+}
+
+// Concrete Decorator
+class MilkDecorator extends CoffeeDecorator {
+
+    public MilkDecorator(Coffee coffee) {
+        super(coffee);
+    }
+
+    public String getDescription() {
+        return coffee.getDescription() + ", Milk";
+    }
+
+    public double getCost() {
+        return coffee.getCost() + 100;
+    }
+}
+
+// Concrete Decorator
+class SugarDecorator extends CoffeeDecorator {
+
+    public SugarDecorator(Coffee coffee) {
+        super(coffee);
+    }
+
+    public String getDescription() {
+        return coffee.getDescription() + ", Sugar";
+    }
+
+    public double getCost() {
+        return coffee.getCost() + 50;
+    }
+}
+
+// Singleton
+class CoffeeShop {
+
+    private static CoffeeShop instance;
+
+    private CoffeeShop() {
+        System.out.println("Coffee Shop Opened");
+    }
+
+    public static CoffeeShop getInstance() {
+
+        if (instance == null) {
+            instance = new CoffeeShop();
+        }
+
+        return instance;
+    }
+
+    public void serveCoffee(Coffee coffee) {
+
+        System.out.println("\nOrder Summary");
+        System.out.println("Coffee : " + coffee.getDescription());
+        System.out.println("Cost : " + coffee.getCost() + " Tk");
+    }
+}
+
+// Main Class
+public class Main {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        Coffee coffee = new PlainCoffee();
+
+        System.out.print("Add Milk? (yes/no): ");
+        String milk = sc.nextLine();
+
+        if (milk.equalsIgnoreCase("yes")) {
+            coffee = new MilkDecorator(coffee);
+        }
+
+        System.out.print("Add Sugar? (yes/no): ");
+        String sugar = sc.nextLine();
+
+        if (sugar.equalsIgnoreCase("yes")) {
+            coffee = new SugarDecorator(coffee);
+        }
+
+        CoffeeShop shop = CoffeeShop.getInstance();
+
+        shop.serveCoffee(coffee);
+
+        sc.close();
+    }
+}
+
+
+
+
+
+
+#Strategy
+import java.util.Scanner;
+
+// Strategy Interface
+interface Quality {
+    void play(String title);
+}
+
+// Concrete Strategies
+class LowQuality implements Quality {
+
+    public void play(String title) {
+        System.out.println("Video: " + title);
+        System.out.println("Quality: Low");
+        System.out.println("Resolution: 480p");
+    }
+}
+
+class MediumQuality implements Quality {
+
+    public void play(String title) {
+        System.out.println("Video: " + title);
+        System.out.println("Quality: Medium");
+        System.out.println("Resolution: 720p");
+    }
+}
+
+class HighQuality implements Quality {
+
+    public void play(String title) {
+        System.out.println("Video: " + title);
+        System.out.println("Quality: High");
+        System.out.println("Resolution: 1080p");
+    }
+}
+
+// Context
+class VideoPlayer {
+
+    private Quality quality;
+
+    public VideoPlayer(Quality quality) {
+        this.quality = quality;
+    }
+
+    public void stream(String title) {
+        quality.play(title);
+    }
+}
+
+public class Main {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter video title: ");
+        String title = sc.nextLine();
+
+        System.out.println("Choose quality mode");
+        System.out.println("1. Low");
+        System.out.println("2. Medium");
+        System.out.println("3. High");
+
+        int choice = sc.nextInt();
+
+        Quality quality;
+
+        if(choice==1)
+            quality=new LowQuality();
+        else if(choice==2)
+            quality=new MediumQuality();
+        else
+            quality=new HighQuality();
+
+        VideoPlayer player=new VideoPlayer(quality);
+
+        player.stream(title);
+
+        sc.close();
+    }
+}
+
+
+
+
+#Decorator
+
+import java.util.Scanner;
+
+interface Booking{
+
+    String getDescription();
+
+    double getCost();
+}
+
+class BasicBooking implements Booking{
+
+    String guest;
+    String room;
+    double cost;
+
+    public BasicBooking(String guest,String room,double cost){
+        this.guest=guest;
+        this.room=room;
+        this.cost=cost;
+    }
+
+    public String getDescription(){
+        return "Guest: "+guest+
+                "\nRoom: "+room;
+    }
+
+    public double getCost(){
+        return cost;
+    }
+}
+
+class BookingDecorator implements Booking{
+
+    protected Booking booking;
+
+    public BookingDecorator(Booking booking){
+        this.booking=booking;
+    }
+
+    public String getDescription(){
+        return booking.getDescription();
+    }
+
+    public double getCost(){
+        return booking.getCost();
+    }
+}
+
+class Breakfast extends BookingDecorator{
+
+    public Breakfast(Booking booking){
+        super(booking);
+    }
+
+    public String getDescription(){
+        return booking.getDescription()+"\nBreakfast Service";
+    }
+
+    public double getCost(){
+        return booking.getCost()+500;
+    }
+}
+
+class AirportPickup extends BookingDecorator{
+
+    public AirportPickup(Booking booking){
+        super(booking);
+    }
+
+    public String getDescription(){
+        return booking.getDescription()+"\nAirport Pickup";
+    }
+
+    public double getCost(){
+        return booking.getCost()+1000;
+    }
+}
+
+public class Main{
+
+    public static void main(String[] args){
+
+        Scanner sc=new Scanner(System.in);
+
+        System.out.print("Guest: ");
+        String guest=sc.nextLine();
+
+        System.out.print("Room Type: ");
+        String room=sc.nextLine();
+
+        System.out.print("Room Charge: ");
+        double cost=sc.nextDouble();
+
+        sc.nextLine();
+
+        Booking booking=new BasicBooking(guest,room,cost);
+
+        System.out.print("Breakfast Service (yes/no): ");
+        if(sc.nextLine().equalsIgnoreCase("yes"))
+            booking=new Breakfast(booking);
+
+        System.out.print("Airport Pickup (yes/no): ");
+        if(sc.nextLine().equalsIgnoreCase("yes"))
+            booking=new AirportPickup(booking);
+
+        System.out.println("\nFinal Booking");
+        System.out.println(booking.getDescription());
+        System.out.println("Amount: "+booking.getCost());
+
+        sc.close();
+    }
+}
+
+
+
+
+
+# Decorator + singleton
+
+import java.util.Scanner;
+
+// Component
+interface Alert{
+
+    String getMessage();
+}
+
+// Concrete Component
+class BasicAlert implements Alert{
+
+    private String message;
+
+    public BasicAlert(String message){
+        this.message=message;
+    }
+
+    public String getMessage(){
+        return message;
+    }
+}
+
+// Decorator
+class AlertDecorator implements Alert{
+
+    protected Alert alert;
+
+    public AlertDecorator(Alert alert){
+        this.alert=alert;
+    }
+
+    public String getMessage(){
+        return alert.getMessage();
+    }
+}
+
+// Concrete Decorators
+class Priority extends AlertDecorator{
+
+    public Priority(Alert alert){
+        super(alert);
+    }
+
+    public String getMessage(){
+        return "[High Priority] "+alert.getMessage();
+    }
+}
+
+class Timestamp extends AlertDecorator{
+
+    public Timestamp(Alert alert){
+        super(alert);
+    }
+
+    public String getMessage(){
+        return "[10:30 AM] "+alert.getMessage();
+    }
+}
+
+// Singleton
+class AlertManager{
+
+    private static AlertManager instance;
+
+    private int count=0;
+
+    private AlertManager(){}
+
+    public static AlertManager getInstance(){
+
+        if(instance==null)
+            instance=new AlertManager();
+
+        return instance;
+    }
+
+    public void send(Alert alert){
+
+        count++;
+
+        System.out.println("\nFinal Alert:");
+        System.out.println(alert.getMessage());
+    }
+
+    public int getCount(){
+        return count;
+    }
+}
+
+public class Main{
+
+    public static void main(String[] args){
+
+        Scanner sc=new Scanner(System.in);
+
+        System.out.print("Enter alert message: ");
+
+        String msg=sc.nextLine();
+
+        Alert alert=new BasicAlert(msg);
+
+        System.out.print("Add Priority? (yes/no): ");
+
+        if(sc.nextLine().equalsIgnoreCase("yes"))
+            alert=new Priority(alert);
+
+        System.out.print("Add Timestamp? (yes/no): ");
+
+        if(sc.nextLine().equalsIgnoreCase("yes"))
+            alert=new Timestamp(alert);
+
+        AlertManager manager1=AlertManager.getInstance();
+
+        AlertManager manager2=AlertManager.getInstance();
+
+        manager1.send(alert);
+
+        System.out.println("Total Alerts Sent: "+manager1.getCount());
+
+        if(manager1==manager2)
+            System.out.println("Both references use the same alert manager.");
+    }
+}
